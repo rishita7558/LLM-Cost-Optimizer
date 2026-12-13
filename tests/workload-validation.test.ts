@@ -27,7 +27,7 @@ describe("Workload form validation", () => {
     const result = workloadFormSchema.safeParse({
       name: "Support chat assistant",
       provider: "openai",
-      modelId: "gpt-4o",
+      modelId: "gpt-4.1-mini",
       monthlyRequests: 40000,
       avgInputTokens: 1500,
       avgOutputTokens: 300,

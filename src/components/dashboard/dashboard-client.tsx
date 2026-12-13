@@ -5,16 +5,19 @@ import { Info, Layers, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { IntakeReviewPanel } from "@/components/workload/intake-review-panel";
+import { NlIntakePanel } from "@/components/workload/nl-intake-panel";
 import { WorkloadCard } from "@/components/workload/workload-card";
 import { WorkloadForm } from "@/components/workload/workload-form";
 import { useWorkloadDrafts } from "@/hooks/use-workload-drafts";
+import type { ExtractedWorkload } from "@/lib/ai/intake-schema";
 import type { WorkloadFormInput, WorkloadLine } from "@/types/workload";
 
 const SAMPLE_WORKLOADS: WorkloadFormInput[] = [
   {
     name: "Customer support assistant",
     provider: "openai",
-    modelId: "gpt-4o",
+    modelId: "gpt-4.1",
     monthlyRequests: 40000,
     avgInputTokens: 1800,
     avgOutputTokens: 350,
@@ -26,7 +29,7 @@ const SAMPLE_WORKLOADS: WorkloadFormInput[] = [
   {
     name: "Nightly ticket tagging",
     provider: "anthropic",
-    modelId: "claude-sonnet-4",
+    modelId: "claude-sonnet-5-5",
     monthlyRequests: 200000,
     avgInputTokens: 600,
     avgOutputTokens: 80,
@@ -54,6 +57,10 @@ export function DashboardClient() {
   const [editingWorkload, setEditingWorkload] = useState<WorkloadLine | null>(
     null
   );
+  const [pendingReview, setPendingReview] = useState<{
+    workloads: ExtractedWorkload[];
+    ambiguities: string[];
+  } | null>(null);
 
   const totalMonthlyRequests = workloads.reduce(
     (sum, item) => sum + item.monthlyRequests,
@@ -89,6 +96,14 @@ export function DashboardClient() {
     replaceWorkloads(SAMPLE_WORKLOADS);
     setIsFormOpen(false);
     setEditingWorkload(null);
+    setPendingReview(null);
+  };
+
+  const handleConfirmExtracted = (confirmed: WorkloadFormInput[]) => {
+    for (const item of confirmed) {
+      addWorkload(item);
+    }
+    setPendingReview(null);
   };
 
   return (
@@ -182,6 +197,28 @@ export function DashboardClient() {
           card is verified in <code className="text-teal-300">PRICING_SOURCES.md</code>.
         </div>
       </div>
+
+      {/* Plain-English AI Intake */}
+      <NlIntakePanel
+        onExtracted={(extracted, ambiguities) => {
+          setPendingReview({ workloads: extracted, ambiguities });
+          setIsFormOpen(false);
+        }}
+        onFallbackManual={() => {
+          setPendingReview(null);
+          handleOpenAdd();
+        }}
+      />
+
+      {/* Extracted Workload Review (must confirm before saving) */}
+      {pendingReview && (
+        <IntakeReviewPanel
+          extracted={pendingReview.workloads}
+          ambiguities={pendingReview.ambiguities}
+          onConfirm={handleConfirmExtracted}
+          onDiscard={() => setPendingReview(null)}
+        />
+      )}
 
       {/* Add / Edit Workload Form */}
       {isFormOpen && (

@@ -49,7 +49,7 @@ function getDefaultValues(initialValue?: WorkloadLine | null): WorkloadFormInput
   return {
     name: "",
     provider: "openai",
-    modelId: "gpt-4o",
+    modelId: "gpt-4.1-mini",
     monthlyRequests: 40000,
     avgInputTokens: 1200,
     avgOutputTokens: 350,

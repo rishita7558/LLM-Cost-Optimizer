@@ -21,11 +21,26 @@ export type QualityRequirement =
   | "good_enough"
   | "cheapest_that_works";
 
+export interface ModelPricing {
+  inputPer1M: number;
+  outputPer1M: number;
+  cacheReadPer1M: number | null;
+  cacheWritePer1M: number | null;
+  supportsPromptCaching: boolean;
+  batchDiscountPct: number;
+  supportsBatch: boolean;
+}
+
 export interface ModelOption {
   id: string;
   provider: ProviderId;
   name: string;
   tier: ModelTier;
+  contextWindow: number | null;
+  pricing: ModelPricing;
+  pricingUrl: string;
+  lastVerified: string;
+  limitations: string;
 }
 
 export interface WorkloadLine {
