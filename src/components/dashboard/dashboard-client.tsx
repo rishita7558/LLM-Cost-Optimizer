@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Info, Layers, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Layers, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ResultsDashboard } from "@/components/results/results-dashboard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import { WorkloadCard } from "@/components/workload/workload-card";
 import { WorkloadForm } from "@/components/workload/workload-form";
 import { useWorkloadDrafts } from "@/hooks/use-workload-drafts";
 import type { ExtractedWorkload } from "@/lib/ai/intake-schema";
+import { optimizePortfolio } from "@/lib/cost-engine";
 import type { WorkloadFormInput, WorkloadLine } from "@/types/workload";
 
 const SAMPLE_WORKLOADS: WorkloadFormInput[] = [
@@ -71,6 +73,11 @@ export function DashboardClient() {
       sum + item.monthlyRequests * (item.avgInputTokens + item.avgOutputTokens),
     0
   );
+
+  const portfolioSummary = useMemo(() => {
+    if (!isHydrated || workloads.length === 0) return null;
+    return optimizePortfolio(workloads);
+  }, [isHydrated, workloads]);
 
   const handleOpenAdd = () => {
     setEditingWorkload(null);
@@ -179,25 +186,6 @@ export function DashboardClient() {
         </Card>
       </div>
 
-      {/* Deterministic Cost Engine Notice (Day 1 - no fake calculations) */}
-      <div
-        role="status"
-        className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-xs leading-relaxed text-slate-300"
-      >
-        <Info
-          className="mt-0.5 h-4 w-4 shrink-0 text-teal-400"
-          aria-hidden="true"
-        />
-        <div>
-          <span className="font-semibold text-white">
-            Cost engine pending pricing verification:
-          </span>{" "}
-          Per-token calculations and optimization recommendations are kept
-          strictly deterministic and will appear here once every provider rate
-          card is verified in <code className="text-teal-300">PRICING_SOURCES.md</code>.
-        </div>
-      </div>
-
       {/* Plain-English AI Intake */}
       <NlIntakePanel
         onExtracted={(extracted, ambiguities) => {
@@ -272,15 +260,35 @@ export function DashboardClient() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
-          {workloads.map((workload) => (
-            <WorkloadCard
-              key={workload.id}
-              workload={workload}
-              onEdit={handleOpenEdit}
-              onDelete={deleteWorkload}
-            />
-          ))}
+        <div className="space-y-8">
+          <div className="space-y-4">
+            {workloads.map((workload) => (
+              <WorkloadCard
+                key={workload.id}
+                workload={workload}
+                onEdit={handleOpenEdit}
+                onDelete={deleteWorkload}
+              />
+            ))}
+          </div>
+
+          {portfolioSummary && (
+            <div className="border-t border-slate-800/80 pt-8">
+              <div className="mb-5">
+                <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                  Deterministic Cost Optimization Results
+                </h2>
+                <p className="mt-1 text-xs text-slate-400">
+                  Computed locally from verified provider rate cards. Email
+                  capture is optional and appears below your results.
+                </p>
+              </div>
+              <ResultsDashboard
+                workloads={workloads}
+                summary={portfolioSummary}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

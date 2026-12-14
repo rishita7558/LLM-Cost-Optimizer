@@ -1,4 +1,4 @@
--- Meterline LLM Cost Optimizer — Initial Supabase PostgreSQL Schema Proposal
+-- Meterline LLM Cost Optimizer — Supabase PostgreSQL Schema
 -- Note: All writes/reads to sensitive tables go through server-side Next.js API routes
 -- using SUPABASE_SERVICE_ROLE_KEY. Public report reads strip all PII.
 
@@ -10,7 +10,7 @@ create table if not exists public.reports (
   public_slug text not null unique,
   workloads_json jsonb not null,
   summary_json jsonb not null,
-  pricing_version text not null default '2026-12',
+  pricing_version text not null default '2026-12-13',
   created_at timestamptz not null default now()
 );
 
@@ -29,6 +29,9 @@ create table if not exists public.leads (
 );
 
 create index if not exists idx_leads_created_at on public.leads (created_at desc);
+create unique index if not exists idx_leads_report_email_unique
+  on public.leads (report_id, lower(email))
+  where report_id is not null;
 
 -- 3. Price-change alert subscriptions (for low-savings / already-efficient users)
 create table if not exists public.price_alert_subscriptions (
@@ -39,8 +42,8 @@ create table if not exists public.price_alert_subscriptions (
   created_at timestamptz not null default now()
 );
 
-create index if not exists idx_price_alerts_active
-  on public.price_alert_subscriptions (is_active)
+create unique index if not exists idx_price_alerts_active_email_unique
+  on public.price_alert_subscriptions (lower(email))
   where is_active = true;
 
 -- 4. Daily LLM intake spend cap tracking (hard $5/day guard)
@@ -59,7 +62,7 @@ alter table public.leads enable row level security;
 alter table public.price_alert_subscriptions enable row level security;
 alter table public.llm_usage_budget enable row level security;
 
--- Deny direct anonymous client access; server routes use the service role key.
+-- Public can read sanitized reports by slug; leads & alerts remain server-only.
 create policy "Public can read sanitized reports by slug"
   on public.reports
   for select
