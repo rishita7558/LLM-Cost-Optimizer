@@ -40,7 +40,7 @@ if (!globalForStore.__meterlineReports) {
 }
 
 export function generatePublicSlug(): string {
-  return crypto.randomBytes(6).toString("base64url");
+  return crypto.randomBytes(9).toString("base64url");
 }
 
 export async function saveReportAndLead(

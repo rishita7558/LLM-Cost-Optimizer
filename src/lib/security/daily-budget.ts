@@ -1,3 +1,5 @@
+import { getSupabaseAdmin } from "@/lib/database/supabase-admin";
+
 const DEFAULT_DAILY_CAP_USD = 5.0;
 
 interface DailyBudgetState {
@@ -24,7 +26,7 @@ export function getDailySpendCapUsd(): number {
   return parsed;
 }
 
-function getOrInitState(): DailyBudgetState {
+function getOrInitMemoryState(): DailyBudgetState {
   const today = getTodayUtc();
   if (
     !globalForBudget.__meterlineDailyBudget ||
@@ -41,40 +43,87 @@ function getOrInitState(): DailyBudgetState {
 
 /**
  * Checks whether the hard daily LLM spend ceiling allows another intake call.
- * Reserves a conservative worst-case per-call estimate ($0.01) before calling the LLM.
+ * Uses Supabase `llm_usage_budget` for durable cross-instance enforcement when configured,
+ * falling back to process memory only in local dev without Supabase credentials.
  */
-export function checkAndReserveDailyBudget(
+export async function checkAndReserveDailyBudget(
   estimatedMaxCallCostUsd = 0.01
-): { allowed: boolean; spentUsd: number; capUsd: number } {
+): Promise<{
+  allowed: boolean;
+  spentUsd: number;
+  capUsd: number;
+  durable: boolean;
+}> {
   const capUsd = getDailySpendCapUsd();
-  const state = getOrInitState();
+  const today = getTodayUtc();
+  const supabase = getSupabaseAdmin();
 
-  if (state.spentUsd + estimatedMaxCallCostUsd > capUsd) {
-    return {
-      allowed: false,
-      spentUsd: state.spentUsd,
-      capUsd,
-    };
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("llm_usage_budget")
+      .select("estimated_cost_usd")
+      .eq("usage_date", today)
+      .maybeSingle();
+
+    if (!error) {
+      const currentSpent = Number(data?.estimated_cost_usd ?? 0);
+      return {
+        allowed: currentSpent + estimatedMaxCallCostUsd <= capUsd,
+        spentUsd: currentSpent,
+        capUsd,
+        durable: true,
+      };
+    }
   }
 
+  const state = getOrInitMemoryState();
   return {
-    allowed: true,
+    allowed: state.spentUsd + estimatedMaxCallCostUsd <= capUsd,
     spentUsd: state.spentUsd,
     capUsd,
+    durable: false,
   };
 }
 
-export function recordLlmSpend(
+export async function recordLlmSpend(
   inputTokens: number,
   outputTokens: number,
   inputPer1M = 0.15,
   outputPer1M = 0.6
-): number {
-  const state = getOrInitState();
+): Promise<number> {
   const costUsd =
     (inputTokens / 1_000_000) * inputPer1M +
     (outputTokens / 1_000_000) * outputPer1M;
 
+  const today = getTodayUtc();
+  const supabase = getSupabaseAdmin();
+
+  if (supabase) {
+    const { data: existing } = await supabase
+      .from("llm_usage_budget")
+      .select("request_count, input_tokens, output_tokens, estimated_cost_usd")
+      .eq("usage_date", today)
+      .maybeSingle();
+
+    const nextRequests = Number(existing?.request_count ?? 0) + 1;
+    const nextIn = Number(existing?.input_tokens ?? 0) + inputTokens;
+    const nextOut = Number(existing?.output_tokens ?? 0) + outputTokens;
+    const nextCost = Number(existing?.estimated_cost_usd ?? 0) + costUsd;
+
+    await supabase.from("llm_usage_budget").upsert(
+      {
+        usage_date: today,
+        request_count: nextRequests,
+        input_tokens: nextIn,
+        output_tokens: nextOut,
+        estimated_cost_usd: Number(nextCost.toFixed(6)),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "usage_date" }
+    );
+  }
+
+  const state = getOrInitMemoryState();
   state.spentUsd += costUsd;
   state.requests += 1;
   return costUsd;

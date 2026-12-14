@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
@@ -6,8 +7,19 @@ import { ResultsDashboard } from "@/components/results/results-dashboard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getPublicReportBySlug } from "@/lib/database/report-store";
+import { buildReportMetadata } from "@/lib/reports/metadata";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const report = await getPublicReportBySlug(slug);
+  return buildReportMetadata(report, slug);
+}
 
 export default async function PublicReportPage({
   params,

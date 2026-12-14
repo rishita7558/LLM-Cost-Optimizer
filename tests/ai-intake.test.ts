@@ -158,14 +158,14 @@ describe("Intake security guards", () => {
     expect(blocked.remaining).toBe(0);
   });
 
-  it("enforces the hard daily LLM spend ceiling", () => {
+  it("enforces the hard daily LLM spend ceiling", async () => {
     resetDailyBudgetForTests(4.995);
-    const check = checkAndReserveDailyBudget(0.01);
+    const check = await checkAndReserveDailyBudget(0.01);
     expect(check.allowed).toBe(false);
 
     resetDailyBudgetForTests(0);
-    const cost = recordLlmSpend(1000, 500);
+    const cost = await recordLlmSpend(1000, 500);
     expect(cost).toBeGreaterThan(0);
-    expect(checkAndReserveDailyBudget(0.01).allowed).toBe(true);
+    expect((await checkAndReserveDailyBudget(0.01)).allowed).toBe(true);
   });
 });

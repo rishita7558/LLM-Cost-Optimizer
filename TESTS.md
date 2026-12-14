@@ -8,7 +8,7 @@ All automated unit tests run via **Vitest** (`npm test`). Minimum assignment req
 npm test
 ```
 
-## Test Suite Inventory (26 Tests Total)
+## Test Suite Inventory (31 Tests Total)
 
 ### 1. `tests/cost-engine.test.ts` — Deterministic Cost Engine (14 tests)
 
@@ -44,3 +44,14 @@ npm test
 - **Valid payload:** Accepts valid `workloadFormSchema` input.
 - **Provider/model mismatch:** Rejects mismatched `provider` and `modelId`.
 - **Out-of-range inputs:** Rejects non-positive token/request counts and invalid percentages.
+
+### 4. `tests/lead-and-report-api.test.ts` — Lead Capture & Public Privacy (3 tests)
+
+- **Lead & report validation:** Validates `saveReportAndLeadSchema` and rejects empty workloads or invalid emails.
+- **PII stripping:** Confirms `getPublicReportBySlug` excludes email and company name.
+- **Price-alert deduplication:** Confirms `savePriceAlertSubscription` deduplicates active emails.
+
+### 5. `tests/public-report-metadata.test.ts` — Open Graph & Canonical Metadata (2 tests)
+
+- **OG & Twitter card metadata:** Verifies canonical URL, `summary_large_image` Twitter card, `/opengraph-image` URL, and absence of PII.
+- **Missing report fallback:** Confirms safe metadata when a slug does not exist.

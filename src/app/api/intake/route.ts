@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const budget = checkAndReserveDailyBudget(0.01);
+  const budget = await checkAndReserveDailyBudget(0.01);
   if (!budget.allowed) {
     return NextResponse.json(
       {
@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
     };
 
     if (completion.usage) {
-      recordLlmSpend(
+      await recordLlmSpend(
         completion.usage.prompt_tokens ?? 0,
         completion.usage.completion_tokens ?? 0
       );
