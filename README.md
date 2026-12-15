@@ -2,7 +2,8 @@
 
 Meterline is a free, no-login LLM API spend auditor for engineering leads and founders. It turns multi-line production workloads into a deterministic cost breakdown across model downgrades, prompt caching, batch pricing, complexity routing, and committed capacity—then lets teams save and share sanitized reports.
 
-**Deployed URL:** _Pending deployment (Vercel)_
+**Deployed URL:** _Pending Vercel deployment (link to be added after live deploy)_
+**Demo Video:** _Pending recording (link to be added before final form submission)_
 
 ---
 
@@ -50,7 +51,7 @@ Deployable directly to Vercel with the environment variables above configured in
 
 ## Screenshots & Demo Video
 
-- _Screenshots and demo video will be added once the end-to-end cost engine, results page, and shareable report flow are complete._
+- _Add 3+ screenshots of the live deployed application (`/`, `/dashboard` results, and `/reports/[slug]`) and the demo video link here after deploying to Vercel._
 
 ---
 
