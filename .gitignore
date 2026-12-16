@@ -30,3 +30,9 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# Local media archive
+*.zip
+docs/media/
+*.mp4
+!docs/demo-video.mp4
