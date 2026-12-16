@@ -28,9 +28,9 @@ function resolveIntakeProvider(): {
       name: "groq",
       endpoint: "https://api.groq.com/openai/v1/chat/completions",
       apiKey: groqKey,
-      model: "llama-3.3-70b-versatile",
-      inputPer1M: 0.59,
-      outputPer1M: 0.79,
+      model: process.env.GROQ_MODEL ?? "openai/gpt-oss-120b",
+      inputPer1M: 0.15,
+      outputPer1M: 0.75,
     };
   }
 
