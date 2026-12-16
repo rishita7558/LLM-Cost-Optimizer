@@ -15,6 +15,7 @@ const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const LLM_TIMEOUT_MS = 12_000;
 
 function resolveIntakeProvider(): {
+  name: "groq" | "openai";
   endpoint: string;
   apiKey: string;
   model: string;
@@ -24,6 +25,7 @@ function resolveIntakeProvider(): {
   const groqKey = process.env.GROQ_API_KEY;
   if (groqKey) {
     return {
+      name: "groq",
       endpoint: "https://api.groq.com/openai/v1/chat/completions",
       apiKey: groqKey,
       model: "llama-3.3-70b-versatile",
@@ -35,6 +37,7 @@ function resolveIntakeProvider(): {
   const openaiKey = process.env.OPENAI_API_KEY;
   if (openaiKey) {
     return {
+      name: "openai",
       endpoint: "https://api.openai.com/v1/chat/completions",
       apiKey: openaiKey,
       model: "gpt-4o-mini",
@@ -144,11 +147,19 @@ export async function POST(request: NextRequest) {
     });
 
     if (!response.ok) {
+      const errorText = await response.text().catch(() => "");
+      console.error("[intake] upstream error", {
+        provider: provider.name,
+        status: response.status,
+        body: errorText.slice(0, 300),
+      });
       return NextResponse.json(
         {
           error:
             "The AI extraction service returned an error. Your description is preserved—please continue with manual entry.",
           code: "UPSTREAM_ERROR",
+          provider: provider.name,
+          upstreamStatus: response.status,
         },
         { status: 502 }
       );

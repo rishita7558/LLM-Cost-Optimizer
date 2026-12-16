@@ -76,6 +76,7 @@ export default async function ReportOpenGraphImage({
 
           <div
             style={{
+              display: "flex",
               padding: "8px 18px",
               borderRadius: "999px",
               border: "1px solid #1E293B",
@@ -85,7 +86,7 @@ export default async function ReportOpenGraphImage({
               fontWeight: 600,
             }}
           >
-            LLM Cost Audit · {workloadCount} Workload{workloadCount === 1 ? "" : "s"}
+            {`LLM Cost Audit - ${workloadCount} Workload${workloadCount === 1 ? "" : "s"}`}
           </div>
         </div>
 
@@ -96,14 +97,14 @@ export default async function ReportOpenGraphImage({
           <div style={{ display: "flex", gap: "48px", alignItems: "baseline" }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: "20px", color: "#94A3B8" }}>Monthly Savings</span>
-              <span style={{ fontSize: "68px", fontWeight: 800, color: "#2DD4BF" }}>
-                {monthlySavings}/mo
+              <span style={{ fontSize: "68px", fontWeight: 700, color: "#2DD4BF" }}>
+                {`${monthlySavings}/mo`}
               </span>
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: "20px", color: "#94A3B8" }}>Annual Savings</span>
-              <span style={{ fontSize: "68px", fontWeight: 800, color: "#34D399" }}>
-                {annualSavings}/yr
+              <span style={{ fontSize: "68px", fontWeight: 700, color: "#34D399" }}>
+                {`${annualSavings}/yr`}
               </span>
             </div>
           </div>
@@ -121,10 +122,10 @@ export default async function ReportOpenGraphImage({
           }}
         >
           <span>
-            {currentSpend}/mo → {optimizedSpend}/mo ({savingsPct} reduction)
+            {`${currentSpend}/mo -> ${optimizedSpend}/mo (${savingsPct} reduction)`}
           </span>
           <span style={{ color: "#64748B", fontSize: "18px" }}>
-            Verified Rate Cards · Zero PII
+            Verified Rate Cards | Zero PII
           </span>
         </div>
       </div>
