@@ -13,7 +13,38 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const LLM_TIMEOUT_MS = 12_000;
-const INTAKE_MODEL = "gpt-4o-mini";
+
+function resolveIntakeProvider(): {
+  endpoint: string;
+  apiKey: string;
+  model: string;
+  inputPer1M: number;
+  outputPer1M: number;
+} | null {
+  const groqKey = process.env.GROQ_API_KEY;
+  if (groqKey) {
+    return {
+      endpoint: "https://api.groq.com/openai/v1/chat/completions",
+      apiKey: groqKey,
+      model: "llama-3.3-70b-versatile",
+      inputPer1M: 0.59,
+      outputPer1M: 0.79,
+    };
+  }
+
+  const openaiKey = process.env.OPENAI_API_KEY;
+  if (openaiKey) {
+    return {
+      endpoint: "https://api.openai.com/v1/chat/completions",
+      apiKey: openaiKey,
+      model: "gpt-4o-mini",
+      inputPer1M: 0.15,
+      outputPer1M: 0.6,
+    };
+  }
+
+  return null;
+}
 
 function getClientIp(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -80,8 +111,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
+  const provider = resolveIntakeProvider();
+  if (!provider) {
     return NextResponse.json(
       {
         error:
@@ -93,14 +124,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch(provider.endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${provider.apiKey}`,
       },
       body: JSON.stringify({
-        model: INTAKE_MODEL,
+        model: provider.model,
         temperature: 0,
         max_tokens: 1500,
         response_format: { type: "json_object" },
@@ -131,7 +162,9 @@ export async function POST(request: NextRequest) {
     if (completion.usage) {
       await recordLlmSpend(
         completion.usage.prompt_tokens ?? 0,
-        completion.usage.completion_tokens ?? 0
+        completion.usage.completion_tokens ?? 0,
+        provider.inputPer1M,
+        provider.outputPer1M
       );
     }
 
@@ -161,7 +194,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       workloads: validated.data.workloads,
       ambiguities: validated.data.ambiguities,
-      modelUsed: INTAKE_MODEL,
+      modelUsed: provider.model,
     });
   } catch (error) {
     const isTimeout =

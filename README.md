@@ -38,7 +38,7 @@ npm run build
 See `.env.example` for the full list:
 
 - `NEXT_PUBLIC_APP_URL` — Public base URL for shareable reports and Open Graph metadata.
-- `OPENAI_API_KEY` — Server-side API key for optional plain-English workload parsing.
+- `GROQ_API_KEY` (recommended free tier, no credit card) or `OPENAI_API_KEY` — Server-side API key for optional plain-English workload parsing.
 - `LLM_DAILY_SPEND_CAP_USD` — Hard daily spending cap (default `5.00`).
 - `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` — Supabase PostgreSQL connection.
 - `RESEND_API_KEY` / `RESEND_FROM_EMAIL` — Transactional email delivery for saved reports.
