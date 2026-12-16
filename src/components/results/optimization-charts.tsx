@@ -117,6 +117,7 @@ export function OptimizationCharts({ summary }: OptimizationChartsProps) {
                   axisLine={{ stroke: "#334155" }}
                 />
                 <Tooltip
+                  cursor={{ fill: "rgba(148, 163, 184, 0.1)" }}
                   formatter={(value: number) => currencyFmt.format(value)}
                   contentStyle={{
                     backgroundColor: "#0F172A",
@@ -125,6 +126,8 @@ export function OptimizationCharts({ summary }: OptimizationChartsProps) {
                     color: "#F8FAFC",
                     fontSize: "12px",
                   }}
+                  labelStyle={{ color: "#F8FAFC", fontWeight: 600 }}
+                  itemStyle={{ color: "#E2E8F0" }}
                 />
                 <Legend wrapperStyle={{ fontSize: "12px", color: "#CBD5E1" }} />
                 <Bar dataKey="Current" fill="#64748B" radius={[4, 4, 0, 0]} />
@@ -166,6 +169,7 @@ export function OptimizationCharts({ summary }: OptimizationChartsProps) {
                   axisLine={{ stroke: "#334155" }}
                 />
                 <Tooltip
+                  cursor={{ fill: "rgba(148, 163, 184, 0.1)" }}
                   formatter={(value: number) => [
                     currencyFmt.format(value),
                     "Monthly Savings",
@@ -177,6 +181,8 @@ export function OptimizationCharts({ summary }: OptimizationChartsProps) {
                     color: "#F8FAFC",
                     fontSize: "12px",
                   }}
+                  labelStyle={{ color: "#F8FAFC", fontWeight: 600 }}
+                  itemStyle={{ color: "#2DD4BF", fontWeight: 500 }}
                 />
                 <Bar dataKey="savings" radius={[4, 4, 0, 0]}>
                   {leverData.map((entry) => (
